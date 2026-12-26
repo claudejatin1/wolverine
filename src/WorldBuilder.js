@@ -61,7 +61,7 @@ export class Builder {
   glow(color, k = 1) { this.key = 'GLOW|'; this.name = 'GLOW'; this.mo = {}; this.col = new THREE.Color(color).multiplyScalar(k).toArray(); return this; }
   /** Creates the merged meshes. */
   flush(group) {
-    let tris = 0; for (const [, b] of this.buckets) { if (!b.i.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, 3)); g.setIndex(b.i); tris += b.i.length / 3; const m = new THREE.Mesh(g, b.name === 'GLOW' ? this.lib.glow(5) : this.lib.get(b.name, b.mo)); m.matrixAutoUpdate = false; m.castShadow = b.name !== 'GLOW' && b.cast; m.receiveShadow = b.name !== 'GLOW'; m.userData.world = true; group.add(m); } this.buckets.clear(); return tris;
+    let tris = 0; for (const [, b] of this.buckets) { if (!b.i.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, 3)); g.setIndex(b.i); tris += b.i.length / 3; const m = new THREE.Mesh(g, b.name === 'GLOW' ? this.lib.glow(5) : this.lib.get(b.name, b.mo)); m.matrixAutoUpdate = false; m.castShadow = b.name !== 'GLOW' && b.cast; m.receiveShadow = b.name !== 'GLOW'; m.userData.world = true; m.userData.mo = b.mo; group.add(m); } this.buckets.clear(); return tris;
   }
   /** Soft light shafts under lamps, merged into one additive mesh. */
   flushCones(group) {

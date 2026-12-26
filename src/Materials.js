@@ -7,6 +7,7 @@ export const U = {
   time: { value: 0 }, lf: { value: black }, lfd: { value: black }, lfr: { value: new THREE.Vector4(0, 0, 0, 0) },
   fogC: { value: new THREE.Color(0x101418) }, fogS: { value: new THREE.Color(0) }, fogP: { value: new THREE.Vector4(.02, .1, 0, 1) },
   sunD: { value: new THREE.Vector3(0, 1, 0) }, wet: { value: 0 }, snow: { value: 0 },
+  mir: { value: black }, mirM: { value: new THREE.Matrix4() }, mirK: { value: 0 },
 };
 
 const FRAG_PARS = `
@@ -136,11 +137,15 @@ export class MaterialLibrary {
     const m = new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normal, roughnessMap: t.orm, metalnessMap: t.orm, roughness: 1, metalness: 1, vertexColors: true, side: o.double ? THREE.DoubleSide : THREE.FrontSide });
     if (this.q.aoMaps) { m.aoMap = t.orm; }
     m.normalScale.setScalar(o.ns || 1);
-    const snow = o.snow ? 1 : 0, wet = o.wet ? 1 : 0;
+    const snow = o.snow ? 1 : 0, wet = o.wet ? 1 : 0, win = o.win ? 1 : 0, mir = o.mir ? 1 : 0;
     patch(m, {
-      key: 'lib' + snow + wet + (this.q.cheapLF ? 'c' : ''), defs: this.q.cheapLF ? '#define LF_CHEAP\n' : '',
+      key: 'lib' + snow + wet + win + mir + (this.q.cheapLF ? 'c' : ''), defs: this.q.cheapLF ? '#define LF_CHEAP\n' : '',
       orm: (snow ? `vec3 gn=normalize(cross(dFdx(vWP),dFdy(vWP)));float sn=smoothstep(.45,.8,gn.y+(n3(vWP*3.)-.5)*.5+(n3(vWP*11.)-.5)*.25);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.77,.85),sn);roughnessFactor=mix(roughnessFactor,.8,sn);metalnessFactor*=1.-sn;` : '') +
-        (wet ? `diffuseColor.rgb*=.72;roughnessFactor*=.62;` : ''),
+        (wet ? `diffuseColor.rgb*=.72;roughnessFactor*=.62;` : '') +
+        // Rows of windows on tall facades: some lit, all glossy.
+        (win ? `vec3 wN=normalize(cross(dFdx(vWP),dFdy(vWP)));vec3 winE=vec3(0.);if(abs(wN.y)<.4&&vWP.y>4.6){float al=abs(wN.x)>abs(wN.z)?vWP.z:vWP.x;vec2 wq=vec2(al/2.3,(vWP.y-4.6)/3.3);vec2 wi=floor(wq),wf=fract(wq)-.5;float fw=fwidth(wq.x)+fwidth(wq.y);float wm=smoothstep(.02+fw,-.02-fw*.2,max(abs(wf.x)-.34,abs(wf.y+.02)-.3));float hh=h13(vec3(wi,floor(vWP.x*.02)+floor(vWP.z*.02)*7.)),h2=h13(vec3(wi.yx+4.,1.));float lit=step(.66,hh);vec3 wc=h2<.55?vec3(1.,.66,.34):h2<.8?vec3(.55,.8,1.):vec3(1.,.42,.55);float bl=smoothstep(-.4,.35,wf.y+h2*.4-.2);winE=wc*wm*(lit*(.35+.65*bl)*(.5+h2)*1.5+.012);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.015,.02,.026),wm);roughnessFactor=mix(roughnessFactor,.08,wm);metalnessFactor*=1.-wm*.6;}` : ''),
+      emissive: win ? 'totalEmissiveRadiance+=winE;' : '', uniforms: mir ? { uMir: U.mir, uMirM: U.mirM, uMirK: U.mirK } : {}, pars: mir ? 'uniform sampler2D uMir;uniform mat4 uMirM;uniform float uMirK;' : '',
+      out: mir ? `if(uMirK>0.&&vWP.y<.4){vec4 mp=uMirM*vec4(vWP,1.);vec3 vN=inverseTransformDirection(normal,viewMatrix);vec2 mu=mp.xy/mp.w+vN.xz*.06;float ro=roughnessFactor;float cs=max(dot(vN,normalize(cameraPosition-vWP)),0.);float fr=.06+.94*pow(1.-cs,4.);float b=ro*.03;vec3 mc=(texture2D(uMir,mu).rgb*2.+texture2D(uMir,mu+vec2(0.,b)).rgb+texture2D(uMir,mu-vec2(0.,b)).rgb+texture2D(uMir,mu+vec2(b*.5,b*2.)).rgb+texture2D(uMir,mu-vec2(b*.5,b*2.)).rgb)/6.;outgoingLight=mix(outgoingLight,min(mc,vec3(12.)),clamp((1.-smoothstep(.04,.6,ro))*(fr*.85+.1),0.,.85)*uMirK);}` : '',
     });
     return this.mats[key] = m;
   }

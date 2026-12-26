@@ -16,6 +16,7 @@ export const TYPES = {
   snowtroop: { look: 'snowtroop', hp: 74, speed: 3.4, ranged: 1, melee: ['butt'], poise: 50, xp: 26, gun: [3, .12, 8], tint: [.4, .8, 1] }, snowraider: { look: 'snowraider', hp: 92, speed: 4.3, melee: ['baton1', 'baton2'], poise: 60, xp: 30 },
   citytroop: { look: 'citytroop', hp: 88, speed: 3.6, ranged: 1, melee: ['butt'], poise: 55, xp: 32, gun: [5, .09, 7], tint: [1, .2, .5] }, cityraider: { look: 'cityraider', hp: 104, speed: 4.7, melee: ['baton1', 'baton2'], poise: 65, xp: 36, dodge: .15 },
   heavy: { look: 'heavy', hp: 270, speed: 2.7, melee: ['slam', 'sweep', 'sweep'], poise: 150, xp: 90, armored: 1, big: 1, r: .6, h: 2.2, idle: 'bigIdle' }, stalker: { look: 'stalker', hp: 135, speed: 5.6, melee: ['st1', 'st1', 'stSpin'], poise: 80, xp: 70, dodge: .5, elite: 1, fem: 1 },
+  civ1: { look: 'civ1', hp: 60, speed: 3.6, melee: [], poise: 60, xp: 0, idle: 'Idle_Loop' }, civ2: { look: 'civ2', hp: 60, speed: 3.6, melee: [], poise: 60, xp: 0, idle: 'Idle_Loop' },
 };
 /** Loads every model that a list of enemy types needs. */
 export const preload = types => Promise.all([...new Set(types.map(t => LOOKS[(TYPES[t] || { look: t }).look].def))].map(loadCharacter));
