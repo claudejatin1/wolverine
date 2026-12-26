@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ashen Talon</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="A third-person claw-combat action game for phones and computers. Break out of the Halcyon Deepworks as Corin Ashe.">
+<meta name="claude:search" content="Ashen Talon, a 3D third-person action game with claw combat, story missions, survival waves and free roam. Runs in the browser on phones and computers.">
+<meta name="theme-color" content="#07080a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="c" aria-label="Ashen Talon game view"></canvas><div id="red"></div><canvas id="ov"></canvas>
+<div id="hud">
+  <div id="vit"><div id="lvb"><span id="lv">1</span></div><div class="bar bhp"><i id="hpl"></i><i id="hp"></i></div><div class="bar bmt"><i id="mt"></i></div><div class="bar bxp"><i id="xp"></i></div><div id="surge"></div><span id="rg"></span></div>
+  <div id="boss"><b></b><div class="bar"><i></i><i></i></div><div class="bar pz"><i></i></div></div>
+  <div id="combo"></div><div id="hint"></div><div id="toast" role="status"></div><div id="banner"></div><div id="prompt"></div><div id="sub"></div><div id="fps"></div>
+</div>
+<div id="touch"></div>
+<div id="tr"><nav><button class="ic" id="bfull" aria-label="Full screen"><svg viewBox="0 0 32 32"><path d="M6 12V6H12M20 6H26V12M26 20V26H20M12 26H6V20"/></svg></button><button class="ic" id="bpause" aria-label="Pause"><svg viewBox="0 0 32 32"><path d="M11 7V25M21 7V25"/></svg></button></nav><div id="obj"></div><div id="score"></div></div>
+<div id="bars"></div>
+<div id="menu"></div>
+<div id="editbar"><span>Drag the buttons where you want them.</span><button class="bt" data-go="layoutreset">Reset</button><button class="bt pri" data-go="layoutdone">Done</button></div>
+<div id="load" class="on"><h2>Ashen Talon</h2><p>An original action game</p><div><i></i></div><small>Loading</small></div>
+<div id="rotate"><svg viewBox="0 0 32 32"><path d="M10 4H22V28H10ZM14.5 25H17.5"/></svg><h2>Turn your phone sideways</h2><p>Ashen Talon plays in landscape.</p></div>
+<div id="fatal"><h2>Something went wrong</h2><p></p></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

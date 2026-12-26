@@ -1,0 +1,17 @@
+// The living title screen: Corin in the ember light, behind the menu.
+import * as THREE from '../vendor/three.js';
+import { V3, damp } from './util.js';
+import { U } from './Materials.js';
+import { Character } from './CharacterModel.js';
+import { Animator } from './CharacterAnimation.js';
+import { LOOKS } from './Cast.js';
+import { Effects } from './Effects.js';
+export class TitleScene {
+  constructor(G) {
+    this.G = G; const s = this.s = new THREE.Scene(); s.background = new THREE.Color(0x14100f); s.environmentIntensity = 2.2; this.c = new THREE.PerspectiveCamera(30, 1, .1, 60); const e = new THREE.Scene(); e.add(new THREE.Mesh(new THREE.SphereGeometry(20), new THREE.MeshBasicMaterial({ color: 0x0b0e13, side: THREE.BackSide }))); for (const [x, y, z, w, h, c, k] of [[-7, 4, 2, 2, 8, 0xff7a30, 11], [7, 5, -4, 3, 6, 0x6f95d0, 6], [0, 8, 3, 6, 2, 0xffe2c0, 5]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: 2 })); m.position.set(x, y, z); m.lookAt(0, 1, 0); e.add(m); } const P = new THREE.PMREMGenerator(G.renderer); s.environment = P.fromScene(e, .03).texture; P.dispose();
+    const L = (c, k, x, y, z) => { const l = new THREE.DirectionalLight(c, k); l.position.set(x, y, z); s.add(l); return l; }; this.key = L(0xffc08a, 6, 2.5, 3, 4); this.rim = L(0xff5a1c, 11, -3, 2, -3); L(0x86a8e8, 6, 3, 3, -3); this.ch = new Character(G.heroDef, LOOKS.hero); this.an = new Animator(this.ch); this.an.setLoco([['stance', 1]], 1); this.an.update(.01); s.add(this.ch.root); if (this.ch.cloth) s.add(this.ch.cloth.mesh); this.ch.setBlades(1);
+    const g = new THREE.Mesh(new THREE.CircleGeometry(9, 40).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, vertexShader: 'varying vec2 v;void main(){v=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 v;void main(){float d=length(v);gl_FragColor=vec4(mix(vec3(.2,.075,.03),vec3(.012),smoothstep(0.,3.5,d)),1.-smoothstep(4.,9.,d));}' })); s.add(g); this.fx = new Effects(s, { ...G.q, particles: Math.max(.5, G.q.particles), post: G.q.post }, G.s); this.fx.weather('ember'); this.t = 0;
+  }
+  show(v) { this.on = v; if (v) { U.lfr.value.w = 0; U.fogP.value.set(0, .1, 0, 0); if (!this.raf) { this.raf = 1; this.last = performance.now(); const f = t => { if (!this.on) { this.raf = 0; return; } requestAnimationFrame(f); if (t - this.last < 1000 / 62) return; const dt = Math.min(.05, (t - this.last) / 1000); this.last = t; this.frame(dt); }; requestAnimationFrame(f); } } }
+  frame(dt) { const G = this.G; this.t += dt; const t = this.t; U.time.value = t; this.ch.morph.angry = .3; this.ch.face(dt); this.an.aimYaw = Math.sin(t * .4) * .12; this.an.update(dt); this.ch.root.updateMatrixWorld(true); if (this.ch.cloth) this.ch.cloth.update(dt, 1); this.ch.set('uHeal', .25 + .2 * Math.sin(t * 1.4)); this.fx.update(dt); const wide = G.vw / G.vh, k = wide > 1.2 ? .82 : 0; const a = .42 + Math.sin(t * .13) * .1, d = wide > 1 ? 4.1 : 5.6; this.c.aspect = wide; const T = V3(0, wide > 1 ? 1.22 : 1.35, 0), R = V3(Math.cos(a), 0, -Math.sin(a)); this.c.position.set(Math.sin(a) * d, 1.15 + Math.sin(t * .2) * .06, Math.cos(a) * d).addScaledVector(R, -k); this.c.lookAt(T.addScaledVector(R, -k)); this.c.updateProjectionMatrix(); this.rim.intensity = 11 + Math.sin(t * 7) * Math.sin(t * 3.1) * .8; G.post.render(this.s, this.c, { rage: 0, hurt: 0, time: t, slow: 0, dt }); }
+}
