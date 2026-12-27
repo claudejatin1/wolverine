@@ -16,6 +16,12 @@ npx serve
 
 There is no build step. To host it, upload the folder to any static host, such as GitHub Pages. It needs a browser with WebGL 2.
 
+## Install it
+
+On the hosted page, choose **Install app** or **Add to Home screen** in the browser menu. On an iPhone use Share, then *Add to Home Screen*. The game gets its own icon, opens full screen and works offline.
+
+`manifest.webmanifest`, `icons/` and `sw.js` make this work. `sw.js` fetches new files whenever there is a connection, so it needs no change when the game is updated.
+
 ## What is in it
 
 - **Story:** seven missions with checkpoints, dialogue and four bosses.

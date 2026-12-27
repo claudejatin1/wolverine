@@ -7,6 +7,15 @@
 <meta name="description" content="A third-person claw-combat action game for phones and computers. Break out of the Halcyon Deepworks as Corin Ashe.">
 <meta name="claude:search" content="Ashen Talon, a 3D third-person action game with claw combat, story missions, survival waves and free roam. Runs in the browser on phones and computers.">
 <meta name="theme-color" content="#07080a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Ashen Talon">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+// Lets the browser install the game and play it offline (sw.js). A double-clicked file has no web address, so it skips this.
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
